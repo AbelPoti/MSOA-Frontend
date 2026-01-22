@@ -1,0 +1,242 @@
+Frontend Prompt
+
+Using React and Typescript, implement an OLX-like platform frontend. Use any libraries you want for the design and functionalities, just tell me what you used. The platform has the following functionalities:
+- Communication with the backend is done through a REST API. REST API endpoints and the DTOs are detailed further down.
+- The front page displays if you are logged in or not. If not, you can click on a Login button that takes you to a login form. The login form also has a register button to make a new account. If you are logged in, instead of a login button you see a logout button. The information needed for login and register is explained in the REST API section.
+- The front page has all listings paginated, clicking on one of them takes you to its own page (the pagination is done on the backend API).
+- The attributes of the posted listings are detailed in the REST API section.
+- All attributes are viewable on the listings page, including all images.
+- On the front page there is a filter option, which can filter posts by various fields: title, category, minimum and maximum price, country, county and city. The filtering is done on the backend. To get filter options for categories and locations, use the REST API.
+- On the front page there is a button that takes you to a listing creating page. There you can create a listing by filling a form with the needed attributes. Only logged in users can create listings.
+- On each listing page there is an Edit button that takes you to a form where you can edit the listings details.
+- On each listing page there is a Delete button that deletes the listing after confirmation.
+- Every user has a public profile that others can check out. The public information of each user is detailed in the REST API section.
+- If a REST API endpoint gives any kind of error, a popup should show up with the error code and a message (the message is optional).
+The following REST API endpoints are available:
+- POST /auth/register: registers a new user. Accepts RegisterDto in the body, returns SimpleMessageResponseDto if error.
+- POST /auth/login: logs in as an existing user. Accepts LoginDto in the body, returns LoginResponseDto if successful.
+- GET /listings: returns all listings, paginated. Accepts FilterCriteria and Pageable query parameters, returns List<ListingSimpleOutDto> in the body. Number of pages available in the total_pages header of the response.
+- GET /listings/{id}: returns the listing with the corresponding id. Returns ListingDetailedOutDto in the body.
+- POST /listings: creates a new listing. Accepts ListingCreateDto in the body, return the Location in the header if successful and SimpleMessageResponseDto in the body.
+- PUT /listings/{id}: updates the listing with the corresponding id. Accepts ListingUpdateDto in the body.
+- DELETE /listings/{id}: deletes listing with the corresponding id.
+- GET /categories/top-level: returns all categories without parents. Returns List<CategorySimpleOutDto> in the body. This is used when choosing filters.
+- GET /categories/{id}: returns the category with the corresponding id. Returns CategoryTreeOutDto in the body.
+- GET /categories/{id}/subcategories: returns the subcategories of the category with the corresponding id. Returns List<CategorySimpleOutDto> in the body.
+- GET /categories/{id}/parent-categories: returns all parents of the category with the provided id. (For example, if we have the following category tree: Electronics>Computers>Laptops, when querying the parents of the Laptops, we will get both Electronics and Computers.) Returns List<CategorySimpleOutDto> in the body.
+- POST /listings/{listingId}/images: adds an image to the listing with the provided id. Accepts MultipartFile and returns SimpleMessageResponseDto in the body.
+- GET /listings/{listingId}/images: returns all images related to the listing with the provided id. Returns List<ImageOutDto> in the body.
+- GET /listings/{listingId}/images/{imageId}: returns the image with the corresponding id. Returns ImageOutDto in the body.
+- GET /listings/{listingId}/images/{imageId}/download: downloads the image with the corresponding id. Used in the src field of the <image> tag.
+- DELETE /listings/{listingId}/images/{imageId}: deletes the image with the corresponding id. Returns SimpleMessageResponseDto in the body.
+- GET /locations/countries: returns all countries. Returns List<CountrySimpleOutDto> in the body.
+- GET /locations/countries/{id}: returns the country with the corresponding id. Returns CountryWithChildCountiesOutDto in the body.
+- GET /locations/countries/{countryId}/counties: returns the counties of the country with the corresponding id. Returns List<CountySimpleOutDto> in the body.
+- GET /locations/countries/{countryId}/counties/{countyId}: returns the county with the corresponding id. Returns CountyWithChildCitiesOutDto in the body.
+- GET /locations/countries/{countryId}/counties/{countyId}/cities: returns the cities of the county with the corresponding id. Returns List<CitySimpleOutDto> in the body.
+- GET /locations/countries/{countryId}/counties/{countyId}/cities/{cityId}: returns the city with the corresponding id. Returns CitySimpleOutDto in the body.
+
+Here are the mentioned DTOs that the API accepts and sends back:
+public class FilterCriteria {
+    @Length(max = 100)
+    private String title;
+
+    @PositiveOrZero
+    private Double minPrice;
+
+    @PositiveOrZero
+    private Double maxPrice;
+
+    @Length(max = 63)
+    private String countryName;
+
+    @Length(max = 63)
+    private String countyName;
+
+    @Length(max = 255)
+    private String cityName;
+
+    @Length(max = 63)
+    private String categoryName;
+}
+public record ListingCreateDto(
+        @NotBlank(message = "Title cannot be empty.")
+        @Size(min = 1, max = 100, message = "Title must have between 1 and 100 characters.")
+        String title,
+
+        @Size(max = 1000, message = "Description must have a maximum of 1000 characters.")
+        String description,
+
+        @NotNull
+        @PositiveOrZero(message = "Price must be greater or equal than 0.")
+        double price,
+
+        @NotNull
+        long cityId,
+
+        @Size(max = 100, message = "LocationDetails must have a maximum of 100 characters.")
+        String locationDetails,
+
+        @NotNull
+        long categoryId
+) {
+}
+public record ListingUpdateDto(
+        @NotNull
+        Long id,
+
+        @NotBlank(message = "Title cannot be empty.")
+        @Size(min = 1, max = 100)
+        String title,
+
+        @Size(max = 1000, message = "Description must have a maximum of 1000 characters.")
+        String description,
+
+        @NotNull
+        @PositiveOrZero(message = "Price must be greater or equal than 0.")
+        double price,
+
+        @NotNull
+        long cityId,
+
+        @Size(max = 100, message = "LocationDetails must have a maximum of 100 characters.")
+        String locationDetails,
+
+        @NotNull
+        long categoryId
+) {
+}
+public record LoginDto(
+        @NotBlank
+        @Size(min = 1, max = 31)
+        String username,
+
+        @NotBlank
+        @Size(min = 1, max = 64)
+        String password
+) {}
+public record RegisterDto(
+        @NotBlank(message = "Username cannot be empty.")
+        @Size(min = 1, max = 31, message = "Username must have between 1 and 31 characters.")
+        String username,
+
+        @NotBlank(message = "Email cannot be empty.")
+        @Size(min = 1, max = 254, message = "Email must have a maximum of 254 characters.")
+        @Email
+        String email,
+
+        @NotBlank(message = "Password cannot be empty.")
+        @Size(min = 1, max = 64, message = "Password must have a maximum of 64 characters.")
+        String password,
+
+        @NotBlank(message = "Repeat password cannot be empty.")
+        @Size(min = 1, max = 64, message = "Repeat password must have a maximum of 64 characters.")
+        String repeatPassword,
+
+        @NotBlank(message = "Phone number cannot be empty.")
+        @Size(max = 15, message = "Phone number must have a maximum of 15 digits.")
+        @Pattern(
+                regexp = "^\\+\\d{1,3}\\d{1,14}$",
+                message = "Invalid phone number (E.164 format required)"
+        )
+        String phoneNumber
+) {}
+public record CategoryParentOutDto(
+        Long id,
+        String name
+) {
+}
+public record CategorySimpleOutDto(
+        Long id,
+        String name,
+        Long parentCategoryId
+) {
+}
+public record CategoryTreeOutDto(
+        Long id,
+        String name,
+        CategoryParentOutDto parentCategory,
+        List<CategoryTreeOutDto> subcategories
+) {
+}
+public record CitySimpleOutDto(
+        Long id,
+        String name
+) {
+}
+public record CityWithParentCountyOutDto(
+        Long id,
+        String name,
+        CountyWithParentCountryOutDto county
+) {
+}
+public record CountrySimpleOutDto(
+        Long id,
+        String name
+) {
+}
+public record CountryWithChildCountiesOutDto(
+        Long id,
+        String name,
+        List<CountySimpleOutDto> counties
+) {
+}
+public record CountySimpleOutDto(
+        Long id,
+        String name
+) {
+}
+public record CountyWithChildCitiesOutDto(
+        Long id,
+        String name,
+        List<CitySimpleOutDto> cities
+) {
+}
+public record CountyWithParentCountryOutDto(
+        Long id,
+        String name,
+        CountrySimpleOutDto country
+) {
+}
+public record ImageOutDto(
+        Long id,
+        String imageName,
+        String imageMimeType
+) {
+}
+public record ListingDetailedOutDto(
+        Long id,
+        String title,
+        String description,
+        Double price,
+        Timestamp datePosted,
+        CityWithParentCountyOutDto city,
+        String locationDetails,
+        CategorySimpleOutDto category,
+        Long ownerId,
+        List<ImageOutDto> images
+) {
+}
+public record ListingSimpleOutDto(
+        Long id,
+        String title,
+        String description,
+        Double price,
+        Timestamp datePosted,
+        CityWithParentCountyOutDto city,
+        String locationDetails,
+        CategorySimpleOutDto category,
+        Long ownerId
+) {
+}
+public record LoginResponseDto(
+        String message,
+        String token
+) {
+}
+public record SimpleMessageResponseDto(
+        String message
+) {
+}
+
+Implement the whole platform, make no mistakes please.
