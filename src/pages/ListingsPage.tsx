@@ -29,6 +29,8 @@ import type {
   ListingSimpleOutDto,
   CategorySimpleOutDto,
   CountrySimpleOutDto,
+  CountySimpleOutDto,
+  CitySimpleOutDto,
   FilterCriteria,
 } from "../types";
 
@@ -42,11 +44,17 @@ export const ListingsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<CategorySimpleOutDto[]>([]);
   const [countries, setCountries] = useState<CountrySimpleOutDto[]>([]);
+  const [counties, setCounties] = useState<CountySimpleOutDto[]>([]);
+  const [cities, setCities] = useState<CitySimpleOutDto[]>([]);
+  const [selectedCountryId, setSelectedCountryId] = useState<number>(0);
+  const [selectedCountyId, setSelectedCountyId] = useState<number>(0);
 
   const [filters, setFilters] = useState<FilterCriteria>({
     title: "",
     categoryName: "",
     countryName: "",
+    countyName: "",
+    cityName: "",
     minPrice: undefined,
     maxPrice: undefined,
   });
@@ -79,6 +87,40 @@ export const ListingsPage: React.FC = () => {
     }
   }, [showError]);
 
+  const loadCounties = useCallback(
+    async (countryId: number) => {
+      try {
+        const data = await apiClient.getCountiesByCountry(countryId);
+        setCounties(data);
+      } catch (error) {
+        const axiosError = error as AxiosError;
+        const status = axiosError.response?.status || "Unknown";
+        const message =
+          (axiosError.response?.data as { message?: string })?.message ||
+          axiosError.message;
+        showError(status, message);
+      }
+    },
+    [showError],
+  );
+
+  const loadCities = useCallback(
+    async (countryId: number, countyId: number) => {
+      try {
+        const data = await apiClient.getCitiesByCounty(countryId, countyId);
+        setCities(data);
+      } catch (error) {
+        const axiosError = error as AxiosError;
+        const status = axiosError.response?.status || "Unknown";
+        const message =
+          (axiosError.response?.data as { message?: string })?.message ||
+          axiosError.message;
+        showError(status, message);
+      }
+    },
+    [showError],
+  );
+
   const loadListings = useCallback(async () => {
     setLoading(true);
     try {
@@ -109,6 +151,47 @@ export const ListingsPage: React.FC = () => {
   useEffect(() => {
     loadListings();
   }, [loadListings]);
+
+  const handleCountryChange = (countryName: string, countryId: number) => {
+    setSelectedCountryId(countryId);
+    setSelectedCountyId(0);
+    setCounties([]);
+    setCities([]);
+    setFilters((prev) => ({
+      ...prev,
+      countryName: countryName || undefined,
+      countyName: undefined,
+      cityName: undefined,
+    }));
+    setCurrentPage(1);
+
+    if (countryId > 0) {
+      loadCounties(countryId);
+    }
+  };
+
+  const handleCountyChange = (countyName: string, countyId: number) => {
+    setSelectedCountyId(countyId);
+    setCities([]);
+    setFilters((prev) => ({
+      ...prev,
+      countyName: countyName || undefined,
+      cityName: undefined,
+    }));
+    setCurrentPage(1);
+
+    if (countyId > 0 && selectedCountryId > 0) {
+      loadCities(selectedCountryId, countyId);
+    }
+  };
+
+  const handleCityChange = (cityName: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      cityName: cityName || undefined,
+    }));
+    setCurrentPage(1);
+  };
 
   const handleFilterChange = (
     field: string,
@@ -206,12 +289,16 @@ export const ListingsPage: React.FC = () => {
                 <InputLabel>Country</InputLabel>
                 <Select
                   value={filters.countryName || ""}
-                  onChange={(e: SelectChangeEvent<string>) =>
-                    handleFilterChange(
-                      "countryName",
-                      (e.target.value as string) || undefined,
-                    )
-                  }
+                  onChange={(e: SelectChangeEvent<string>) => {
+                    const country = countries.find(
+                      (c) => c.name === e.target.value,
+                    );
+                    if (country) {
+                      handleCountryChange(country.name, country.id);
+                    } else {
+                      handleCountryChange("", 0);
+                    }
+                  }}
                   label="Country"
                 >
                   <MenuItem value="">All Countries</MenuItem>
@@ -223,6 +310,55 @@ export const ListingsPage: React.FC = () => {
                 </Select>
               </FormControl>
             </Grid>
+            {selectedCountryId > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>County</InputLabel>
+                  <Select
+                    value={filters.countyName || ""}
+                    onChange={(e: SelectChangeEvent<string>) => {
+                      const county = counties.find(
+                        (c) => c.name === e.target.value,
+                      );
+                      if (county) {
+                        handleCountyChange(county.name, county.id);
+                      } else {
+                        handleCountyChange("", 0);
+                      }
+                    }}
+                    label="County"
+                  >
+                    <MenuItem value="">All Counties</MenuItem>
+                    {counties.map((county) => (
+                      <MenuItem key={county.id} value={county.name}>
+                        {county.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
+            {selectedCountyId > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>City</InputLabel>
+                  <Select
+                    value={filters.cityName || ""}
+                    onChange={(e: SelectChangeEvent<string>) =>
+                      handleCityChange((e.target.value as string) || "")
+                    }
+                    label="City"
+                  >
+                    <MenuItem value="">All Cities</MenuItem>
+                    {cities.map((city) => (
+                      <MenuItem key={city.id} value={city.name}>
+                        {city.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
             <Grid item xs={12} sm={6} md={3}>
               <TextField
                 fullWidth
