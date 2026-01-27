@@ -49,6 +49,18 @@ export const ListingsPage: React.FC = () => {
   const [selectedCountryId, setSelectedCountryId] = useState<number>(0);
   const [selectedCountyId, setSelectedCountyId] = useState<number>(0);
 
+  // Cascading categories state (up to 5 levels)
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
+  const [categoryLevels, setCategoryLevels] = useState<
+    CategorySimpleOutDto[][]
+  >([
+    [], // Level 1 subcategories
+    [], // Level 2 subcategories
+    [], // Level 3 subcategories
+    [], // Level 4 subcategories
+    [], // Level 5 subcategories
+  ]);
+
   const [filters, setFilters] = useState<FilterCriteria>({
     title: "",
     categoryName: "",
@@ -109,6 +121,31 @@ export const ListingsPage: React.FC = () => {
       try {
         const data = await apiClient.getCitiesByCounty(countryId, countyId);
         setCities(data);
+      } catch (error) {
+        const axiosError = error as AxiosError;
+        const status = axiosError.response?.status || "Unknown";
+        const message =
+          (axiosError.response?.data as { message?: string })?.message ||
+          axiosError.message;
+        showError(status, message);
+      }
+    },
+    [showError],
+  );
+
+  const loadSubcategories = useCallback(
+    async (categoryId: number, levelIndex: number) => {
+      try {
+        const data = await apiClient.getCategorySubcategories(categoryId);
+        setCategoryLevels((prev) => {
+          const newLevels = [...prev];
+          newLevels[levelIndex] = data;
+          // Clear all subsequent levels
+          for (let i = levelIndex + 1; i < newLevels.length; i++) {
+            newLevels[i] = [];
+          }
+          return newLevels;
+        });
       } catch (error) {
         const axiosError = error as AxiosError;
         const status = axiosError.response?.status || "Unknown";
@@ -193,6 +230,38 @@ export const ListingsPage: React.FC = () => {
     setCurrentPage(1);
   };
 
+  const handleCategoryChange = (
+    categoryName: string,
+    categoryId: number,
+    levelIndex: number,
+  ) => {
+    // Update selected category IDs for this level
+    const newSelectedIds = selectedCategoryIds.slice(0, levelIndex + 1);
+    newSelectedIds[levelIndex] = categoryId;
+    setSelectedCategoryIds(newSelectedIds);
+
+    // Update filter with the deepest selected category
+    setFilters((prev) => ({
+      ...prev,
+      categoryName: categoryName || undefined,
+    }));
+    setCurrentPage(1);
+
+    // Load subcategories if a category is selected
+    if (categoryId > 0) {
+      loadSubcategories(categoryId, levelIndex + 1);
+    } else {
+      // Clear subcategories of this level and beyond
+      setCategoryLevels((prev) => {
+        const newLevels = [...prev];
+        for (let i = levelIndex + 1; i < newLevels.length; i++) {
+          newLevels[i] = [];
+        }
+        return newLevels;
+      });
+    }
+  };
+
   const handleFilterChange = (
     field: string,
     value: string | number | undefined,
@@ -267,12 +336,16 @@ export const ListingsPage: React.FC = () => {
                 <InputLabel>Category</InputLabel>
                 <Select
                   value={filters.categoryName || ""}
-                  onChange={(e: SelectChangeEvent<string>) =>
-                    handleFilterChange(
-                      "categoryName",
-                      (e.target.value as string) || undefined,
-                    )
-                  }
+                  onChange={(e: SelectChangeEvent<string>) => {
+                    const category = categories.find(
+                      (c) => c.name === e.target.value,
+                    );
+                    if (category) {
+                      handleCategoryChange(category.name, category.id, 0);
+                    } else {
+                      handleCategoryChange("", 0, 0);
+                    }
+                  }}
                   label="Category"
                 >
                   <MenuItem value="">All Categories</MenuItem>
@@ -284,6 +357,156 @@ export const ListingsPage: React.FC = () => {
                 </Select>
               </FormControl>
             </Grid>
+            {categoryLevels[0].length > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>Subcategory 1</InputLabel>
+                  <Select
+                    value={
+                      selectedCategoryIds[0] ? filters.categoryName || "" : ""
+                    }
+                    onChange={(e: SelectChangeEvent<string>) => {
+                      const category = categoryLevels[0].find(
+                        (c) => c.name === e.target.value,
+                      );
+                      if (category) {
+                        handleCategoryChange(category.name, category.id, 1);
+                      } else {
+                        handleCategoryChange("", 0, 1);
+                      }
+                    }}
+                    label="Subcategory 1"
+                  >
+                    <MenuItem value="">All Subcategories</MenuItem>
+                    {categoryLevels[0].map((cat) => (
+                      <MenuItem key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
+            {categoryLevels[1].length > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>Subcategory 2</InputLabel>
+                  <Select
+                    value={
+                      selectedCategoryIds[1] ? filters.categoryName || "" : ""
+                    }
+                    onChange={(e: SelectChangeEvent<string>) => {
+                      const category = categoryLevels[1].find(
+                        (c) => c.name === e.target.value,
+                      );
+                      if (category) {
+                        handleCategoryChange(category.name, category.id, 2);
+                      } else {
+                        handleCategoryChange("", 0, 2);
+                      }
+                    }}
+                    label="Subcategory 2"
+                  >
+                    <MenuItem value="">All Subcategories</MenuItem>
+                    {categoryLevels[1].map((cat) => (
+                      <MenuItem key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
+            {categoryLevels[2].length > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>Subcategory 3</InputLabel>
+                  <Select
+                    value={
+                      selectedCategoryIds[2] ? filters.categoryName || "" : ""
+                    }
+                    onChange={(e: SelectChangeEvent<string>) => {
+                      const category = categoryLevels[2].find(
+                        (c) => c.name === e.target.value,
+                      );
+                      if (category) {
+                        handleCategoryChange(category.name, category.id, 3);
+                      } else {
+                        handleCategoryChange("", 0, 3);
+                      }
+                    }}
+                    label="Subcategory 3"
+                  >
+                    <MenuItem value="">All Subcategories</MenuItem>
+                    {categoryLevels[2].map((cat) => (
+                      <MenuItem key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
+            {categoryLevels[3].length > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>Subcategory 4</InputLabel>
+                  <Select
+                    value={
+                      selectedCategoryIds[3] ? filters.categoryName || "" : ""
+                    }
+                    onChange={(e: SelectChangeEvent<string>) => {
+                      const category = categoryLevels[3].find(
+                        (c) => c.name === e.target.value,
+                      );
+                      if (category) {
+                        handleCategoryChange(category.name, category.id, 4);
+                      } else {
+                        handleCategoryChange("", 0, 4);
+                      }
+                    }}
+                    label="Subcategory 4"
+                  >
+                    <MenuItem value="">All Subcategories</MenuItem>
+                    {categoryLevels[3].map((cat) => (
+                      <MenuItem key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
+            {categoryLevels[4].length > 0 && (
+              <Grid item xs={12} sm={6} md={3}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>Subcategory 5</InputLabel>
+                  <Select
+                    value={
+                      selectedCategoryIds[4] ? filters.categoryName || "" : ""
+                    }
+                    onChange={(e: SelectChangeEvent<string>) => {
+                      const category = categoryLevels[4].find(
+                        (c) => c.name === e.target.value,
+                      );
+                      if (category) {
+                        handleCategoryChange(category.name, category.id, 5);
+                      } else {
+                        handleCategoryChange("", 0, 5);
+                      }
+                    }}
+                    label="Subcategory 5"
+                  >
+                    <MenuItem value="">All Subcategories</MenuItem>
+                    {categoryLevels[4].map((cat) => (
+                      <MenuItem key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+            )}
             <Grid item xs={12} sm={6} md={3}>
               <FormControl fullWidth size="small">
                 <InputLabel>Country</InputLabel>
