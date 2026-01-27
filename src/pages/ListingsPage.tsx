@@ -256,7 +256,7 @@ export const ListingsPage: React.FC = () => {
 
     // Load subcategories if a category is selected
     if (categoryId > 0) {
-      loadSubcategories(categoryId, levelIndex + 1);
+      loadSubcategories(categoryId, levelIndex);
     } else {
       // Clear subcategories of this level and beyond
       setCategoryLevels((prev) => {
@@ -378,7 +378,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 1</InputLabel>
                   <Select
-                    value={selectedCategoryNames[0] || ""}
+                    value={selectedCategoryNames[1] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[0].find(
                         (c) => c.name === e.target.value,
@@ -406,7 +406,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 2</InputLabel>
                   <Select
-                    value={selectedCategoryNames[1] || ""}
+                    value={selectedCategoryNames[2] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[1].find(
                         (c) => c.name === e.target.value,
@@ -434,7 +434,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 3</InputLabel>
                   <Select
-                    value={selectedCategoryNames[2] || ""}
+                    value={selectedCategoryNames[3] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[2].find(
                         (c) => c.name === e.target.value,
@@ -462,7 +462,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 4</InputLabel>
                   <Select
-                    value={selectedCategoryNames[3] || ""}
+                    value={selectedCategoryNames[4] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[3].find(
                         (c) => c.name === e.target.value,
@@ -490,7 +490,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 5</InputLabel>
                   <Select
-                    value={selectedCategoryNames[4] || ""}
+                    value={selectedCategoryNames[5] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[4].find(
                         (c) => c.name === e.target.value,
