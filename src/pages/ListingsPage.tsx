@@ -51,6 +51,9 @@ export const ListingsPage: React.FC = () => {
 
   // Cascading categories state (up to 5 levels)
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([]);
+  const [selectedCategoryNames, setSelectedCategoryNames] = useState<string[]>(
+    [],
+  );
   const [categoryLevels, setCategoryLevels] = useState<
     CategorySimpleOutDto[][]
   >([
@@ -235,10 +238,14 @@ export const ListingsPage: React.FC = () => {
     categoryId: number,
     levelIndex: number,
   ) => {
-    // Update selected category IDs for this level
+    // Update selected category IDs and names for this level
     const newSelectedIds = selectedCategoryIds.slice(0, levelIndex + 1);
     newSelectedIds[levelIndex] = categoryId;
     setSelectedCategoryIds(newSelectedIds);
+
+    const newSelectedNames = selectedCategoryNames.slice(0, levelIndex + 1);
+    newSelectedNames[levelIndex] = categoryName;
+    setSelectedCategoryNames(newSelectedNames);
 
     // Update filter with the deepest selected category
     setFilters((prev) => ({
@@ -362,9 +369,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 1</InputLabel>
                   <Select
-                    value={
-                      selectedCategoryIds[0] ? filters.categoryName || "" : ""
-                    }
+                    value={selectedCategoryNames[0] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[0].find(
                         (c) => c.name === e.target.value,
@@ -392,9 +397,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 2</InputLabel>
                   <Select
-                    value={
-                      selectedCategoryIds[1] ? filters.categoryName || "" : ""
-                    }
+                    value={selectedCategoryNames[1] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[1].find(
                         (c) => c.name === e.target.value,
@@ -422,9 +425,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 3</InputLabel>
                   <Select
-                    value={
-                      selectedCategoryIds[2] ? filters.categoryName || "" : ""
-                    }
+                    value={selectedCategoryNames[2] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[2].find(
                         (c) => c.name === e.target.value,
@@ -452,9 +453,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 4</InputLabel>
                   <Select
-                    value={
-                      selectedCategoryIds[3] ? filters.categoryName || "" : ""
-                    }
+                    value={selectedCategoryNames[3] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[3].find(
                         (c) => c.name === e.target.value,
@@ -482,9 +481,7 @@ export const ListingsPage: React.FC = () => {
                 <FormControl fullWidth size="small">
                   <InputLabel>Subcategory 5</InputLabel>
                   <Select
-                    value={
-                      selectedCategoryIds[4] ? filters.categoryName || "" : ""
-                    }
+                    value={selectedCategoryNames[4] || ""}
                     onChange={(e: SelectChangeEvent<string>) => {
                       const category = categoryLevels[4].find(
                         (c) => c.name === e.target.value,
