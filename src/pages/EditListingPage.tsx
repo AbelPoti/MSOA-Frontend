@@ -15,7 +15,12 @@ import {
   Select,
   MenuItem,
   CircularProgress,
+  Paper,
+  Grid,
+  IconButton,
 } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { apiClient } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useErrorPopup } from "../context/ErrorPopupContext";
@@ -25,6 +30,7 @@ import type {
   CountrySimpleOutDto,
   CountySimpleOutDto,
   CitySimpleOutDto,
+  ImageOutDto,
 } from "../types";
 
 export const EditListingPage: React.FC = () => {
@@ -67,13 +73,18 @@ export const EditListingPage: React.FC = () => {
     [], // Level 5 subcategories
   ]);
 
+  const [uploadedImages, setUploadedImages] = useState<ImageOutDto[]>([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
   const loadInitialData = useCallback(async () => {
     try {
-      const [listingData, categoriesData, countriesData] = await Promise.all([
-        apiClient.getListingById(Number(id)),
-        apiClient.getTopLevelCategories(),
-        apiClient.getCountries(),
-      ]);
+      const [listingData, categoriesData, countriesData, imagesData] =
+        await Promise.all([
+          apiClient.getListingById(Number(id)),
+          apiClient.getTopLevelCategories(),
+          apiClient.getCountries(),
+          apiClient.getListingImages(Number(id)),
+        ]);
 
       // Check if user is owner
       if (listingData.ownerId !== userId) {
@@ -84,6 +95,7 @@ export const EditListingPage: React.FC = () => {
 
       setCategories(categoriesData);
       setCountries(countriesData);
+      setUploadedImages(imagesData);
 
       // Set form data
       setFormData({
@@ -249,6 +261,62 @@ export const EditListingPage: React.FC = () => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      showError("Invalid File", "Please select an image file");
+      return;
+    }
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      showError("File Too Large", "Image size must be less than 5MB");
+      return;
+    }
+
+    setUploadingImage(true);
+
+    try {
+      await apiClient.uploadImage(formData.id, file);
+      const images = await apiClient.getListingImages(formData.id);
+      setUploadedImages(images);
+
+      // Clear the input
+      const input = event.target as HTMLInputElement;
+      input.value = "";
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      const status = axiosError.response?.status || "Unknown";
+      const message =
+        (axiosError.response?.data as { message?: string })?.message ||
+        axiosError.message;
+      showError(status, message);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleImageDelete = async (imageId: number) => {
+    if (!confirm("Are you sure you want to delete this image?")) return;
+
+    try {
+      await apiClient.deleteImage(formData.id, imageId);
+      setUploadedImages((prev) => prev.filter((img) => img.id !== imageId));
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      const status = axiosError.response?.status || "Unknown";
+      const message =
+        (axiosError.response?.data as { message?: string })?.message ||
+        axiosError.message;
+      showError(status, message);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -576,6 +644,88 @@ export const EditListingPage: React.FC = () => {
                 </Button>
               </Box>
             </form>
+
+            <Box sx={{ mt: 4 }}>
+              <Typography variant="h6" gutterBottom>
+                Manage Images
+              </Typography>
+              <Paper sx={{ p: 2, mb: 2, backgroundColor: "#f5f5f5" }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <CloudUploadIcon
+                    sx={{ fontSize: 40, color: "primary.main" }}
+                  />
+                  <Box>
+                    <Typography variant="body2" color="textSecondary">
+                      Click to upload or drag and drop
+                    </Typography>
+                    <Typography variant="caption" color="textSecondary">
+                      PNG, JPG, GIF up to 5MB
+                    </Typography>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      disabled={uploadingImage}
+                      style={{
+                        marginTop: "8px",
+                        cursor: uploadingImage ? "not-allowed" : "pointer",
+                      }}
+                    />
+                  </Box>
+                  {uploadingImage && <CircularProgress size={24} />}
+                </Box>
+              </Paper>
+
+              {uploadedImages.length > 0 && (
+                <Box>
+                  <Typography variant="subtitle2" gutterBottom>
+                    Uploaded Images ({uploadedImages.length})
+                  </Typography>
+                  <Grid container spacing={2}>
+                    {uploadedImages.map((image) => (
+                      <Grid item xs={12} sm={6} md={4} key={image.id}>
+                        <Paper
+                          sx={{
+                            p: 1,
+                            display: "flex",
+                            flexDirection: "column",
+                            height: "100%",
+                          }}
+                        >
+                          <Box
+                            component="img"
+                            src={apiClient.getImageDownloadUrl(
+                              formData.id,
+                              image.id,
+                            )}
+                            alt={image.imageName}
+                            sx={{
+                              width: "100%",
+                              height: 200,
+                              objectFit: "cover",
+                              borderRadius: 1,
+                              mb: 1,
+                            }}
+                          />
+                          <Typography variant="caption" noWrap>
+                            {image.imageName}
+                          </Typography>
+                          <Box sx={{ mt: "auto", pt: 1 }}>
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => handleImageDelete(image.id)}
+                            >
+                              <DeleteIcon fontSize="small" />
+                            </IconButton>
+                          </Box>
+                        </Paper>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
+              )}
+            </Box>
           </CardContent>
         </Card>
       </Box>

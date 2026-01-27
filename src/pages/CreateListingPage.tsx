@@ -13,7 +13,13 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  Paper,
+  Grid,
+  IconButton,
+  CircularProgress,
 } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { apiClient } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useErrorPopup } from "../context/ErrorPopupContext";
@@ -23,6 +29,7 @@ import type {
   CountrySimpleOutDto,
   CountySimpleOutDto,
   CitySimpleOutDto,
+  ImageOutDto,
 } from "../types";
 
 export const CreateListingPage: React.FC = () => {
@@ -61,6 +68,10 @@ export const CreateListingPage: React.FC = () => {
     [], // Level 4 subcategories
     [], // Level 5 subcategories
   ]);
+
+  const [uploadedImages, setUploadedImages] = useState<ImageOutDto[]>([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [createdListingId, setCreatedListingId] = useState<string | null>(null);
 
   const loadInitialData = useCallback(async () => {
     try {
@@ -210,6 +221,73 @@ export const CreateListingPage: React.FC = () => {
     }));
   };
 
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      showError("Invalid File", "Please select an image file");
+      return;
+    }
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      showError("File Too Large", "Image size must be less than 5MB");
+      return;
+    }
+
+    if (!createdListingId) {
+      showError(
+        "Error",
+        "Please create the listing first before uploading images",
+      );
+      return;
+    }
+
+    setUploadingImage(true);
+
+    try {
+      const listingId = Number(createdListingId);
+      await apiClient.uploadImage(listingId, file);
+      const images = await apiClient.getListingImages(listingId);
+      setUploadedImages(images);
+
+      // Clear the input
+      const input = event.target as HTMLInputElement;
+      input.value = "";
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      const status = axiosError.response?.status || "Unknown";
+      const message =
+        (axiosError.response?.data as { message?: string })?.message ||
+        axiosError.message;
+      showError(status, message);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleImageDelete = async (imageId: number) => {
+    if (!createdListingId) return;
+    if (!confirm("Are you sure you want to delete this image?")) return;
+
+    try {
+      const listingId = Number(createdListingId);
+      await apiClient.deleteImage(listingId, imageId);
+      setUploadedImages((prev) => prev.filter((img) => img.id !== imageId));
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      const status = axiosError.response?.status || "Unknown";
+      const message =
+        (axiosError.response?.data as { message?: string })?.message ||
+        axiosError.message;
+      showError(status, message);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -222,7 +300,7 @@ export const CreateListingPage: React.FC = () => {
 
     try {
       const locationId = await apiClient.createListing(formData);
-      navigate(`/listing/${locationId}`);
+      setCreatedListingId(locationId);
     } catch (error) {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status || "Unknown";
@@ -232,6 +310,12 @@ export const CreateListingPage: React.FC = () => {
       showError(status, message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleNavigateToListing = () => {
+    if (createdListingId) {
+      navigate(`/listing/${createdListingId}`);
     }
   };
 
@@ -520,6 +604,106 @@ export const CreateListingPage: React.FC = () => {
                 </Button>
               </Box>
             </form>
+
+            {createdListingId && (
+              <Box sx={{ mt: 4 }}>
+                <Typography variant="h6" gutterBottom>
+                  Upload Images (Optional)
+                </Typography>
+                <Paper sx={{ p: 2, mb: 2, backgroundColor: "#f5f5f5" }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                    <CloudUploadIcon
+                      sx={{ fontSize: 40, color: "primary.main" }}
+                    />
+                    <Box>
+                      <Typography variant="body2" color="textSecondary">
+                        Click to upload or drag and drop
+                      </Typography>
+                      <Typography variant="caption" color="textSecondary">
+                        PNG, JPG, GIF up to 5MB
+                      </Typography>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        disabled={uploadingImage}
+                        style={{
+                          marginTop: "8px",
+                          cursor: uploadingImage ? "not-allowed" : "pointer",
+                        }}
+                      />
+                    </Box>
+                    {uploadingImage && <CircularProgress size={24} />}
+                  </Box>
+                </Paper>
+
+                {uploadedImages.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle2" gutterBottom>
+                      Uploaded Images ({uploadedImages.length})
+                    </Typography>
+                    <Grid container spacing={2}>
+                      {uploadedImages.map((image) => (
+                        <Grid item xs={12} sm={6} md={4} key={image.id}>
+                          <Paper
+                            sx={{
+                              p: 1,
+                              display: "flex",
+                              flexDirection: "column",
+                              height: "100%",
+                            }}
+                          >
+                            <Box
+                              component="img"
+                              src={apiClient.getImageDownloadUrl(
+                                Number(createdListingId),
+                                image.id,
+                              )}
+                              alt={image.imageName}
+                              sx={{
+                                width: "100%",
+                                height: 200,
+                                objectFit: "cover",
+                                borderRadius: 1,
+                                mb: 1,
+                              }}
+                            />
+                            <Typography variant="caption" noWrap>
+                              {image.imageName}
+                            </Typography>
+                            <Box sx={{ mt: "auto", pt: 1 }}>
+                              <IconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleImageDelete(image.id)}
+                              >
+                                <DeleteIcon fontSize="small" />
+                              </IconButton>
+                            </Box>
+                          </Paper>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </Box>
+                )}
+
+                <Box sx={{ mt: 3, display: "flex", gap: 2 }}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleNavigateToListing}
+                  >
+                    View Listing
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    onClick={() => setCreatedListingId(null)}
+                  >
+                    Add Another Image
+                  </Button>
+                </Box>
+              </Box>
+            )}
           </CardContent>
         </Card>
       </Box>

@@ -228,7 +228,7 @@ class ApiClient {
   }
 
   getImageDownloadUrl(listingId: number, imageId: number): string {
-    return `${API_BASE_URL}/listings/${listingId}/images/${imageId}/download`;
+    return `${API_BASE_URL}listings/${listingId}/images/${imageId}/download`;
   }
 
   async uploadImage(
