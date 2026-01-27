@@ -290,9 +290,18 @@ export const ListingsPage: React.FC = () => {
       title: "",
       categoryName: "",
       countryName: "",
+      countyName: "",
+      cityName: "",
       minPrice: undefined,
       maxPrice: undefined,
     });
+    setSelectedCountryId(0);
+    setSelectedCountyId(0);
+    setCounties([]);
+    setCities([]);
+    setSelectedCategoryIds([]);
+    setSelectedCategoryNames([]);
+    setCategoryLevels([[], [], [], [], []]);
     setCurrentPage(1);
   };
 
