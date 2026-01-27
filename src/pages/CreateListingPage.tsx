@@ -695,12 +695,6 @@ export const CreateListingPage: React.FC = () => {
                   >
                     View Listing
                   </Button>
-                  <Button
-                    variant="outlined"
-                    onClick={() => setCreatedListingId(null)}
-                  >
-                    Add Another Image
-                  </Button>
                 </Box>
               </Box>
             )}

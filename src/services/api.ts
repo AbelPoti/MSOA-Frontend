@@ -119,7 +119,11 @@ class ApiClient {
       dto,
     );
     // Return the ID from the location header
-    return response.headers.location || "";
+    return (
+      response.headers.location?.substring(
+        response.headers.location.lastIndexOf("/") + 1,
+      ) || ""
+    );
   }
 
   async updateListing(id: number, dto: ListingUpdateDto): Promise<void> {
