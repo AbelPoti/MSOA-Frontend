@@ -41,9 +41,7 @@ export const LoginPage: React.FC = () => {
 
     try {
       const response = await apiClient.login(formData);
-      // Extract user ID from token or from response
-      const userId = parseInt(response.token.split(".")[1], 10) || 1;
-      login(response.token, userId);
+      login(response.token, response.userId);
 
       const fromState = location.state as {
         from?: { pathname: string };

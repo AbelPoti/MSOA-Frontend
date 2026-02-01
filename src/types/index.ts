@@ -15,6 +15,7 @@ export interface RegisterDto {
 export interface LoginResponseDto {
   message: string;
   token: string;
+  userId: number;
 }
 
 export interface SimpleMessageResponseDto {
