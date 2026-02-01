@@ -85,9 +85,7 @@ export const CreateListingPage: React.FC = () => {
     } catch (error) {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status || "Unknown";
-      const message =
-        (axiosError.response?.data as { message?: string })?.message ||
-        axiosError.message;
+      const message = apiClient.extractErrorMessage(axiosError);
       showError(status, message);
     }
   }, [showError]);
@@ -114,9 +112,7 @@ export const CreateListingPage: React.FC = () => {
       } catch (error) {
         const axiosError = error as AxiosError;
         const status = axiosError.response?.status || "Unknown";
-        const message =
-          (axiosError.response?.data as { message?: string })?.message ||
-          axiosError.message;
+        const message = apiClient.extractErrorMessage(axiosError);
         showError(status, message);
       }
     }
@@ -137,9 +133,7 @@ export const CreateListingPage: React.FC = () => {
       } catch (error) {
         const axiosError = error as AxiosError;
         const status = axiosError.response?.status || "Unknown";
-        const message =
-          (axiosError.response?.data as { message?: string })?.message ||
-          axiosError.message;
+        const message = apiClient.extractErrorMessage(axiosError);
         showError(status, message);
       }
     }
@@ -163,9 +157,7 @@ export const CreateListingPage: React.FC = () => {
     } catch (error) {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status || "Unknown";
-      const message =
-        (axiosError.response?.data as { message?: string })?.message ||
-        axiosError.message;
+      const message = apiClient.extractErrorMessage(axiosError);
       showError(status, message);
     }
   };
@@ -261,9 +253,7 @@ export const CreateListingPage: React.FC = () => {
     } catch (error) {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status || "Unknown";
-      const message =
-        (axiosError.response?.data as { message?: string })?.message ||
-        axiosError.message;
+      const message = apiClient.extractErrorMessage(axiosError);
       showError(status, message);
     } finally {
       setUploadingImage(false);
@@ -281,9 +271,7 @@ export const CreateListingPage: React.FC = () => {
     } catch (error) {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status || "Unknown";
-      const message =
-        (axiosError.response?.data as { message?: string })?.message ||
-        axiosError.message;
+      const message = apiClient.extractErrorMessage(axiosError);
       showError(status, message);
     }
   };
@@ -304,9 +292,7 @@ export const CreateListingPage: React.FC = () => {
     } catch (error) {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status || "Unknown";
-      const message =
-        (axiosError.response?.data as { message?: string })?.message ||
-        axiosError.message;
+      const message = apiClient.extractErrorMessage(axiosError);
       showError(status, message);
     } finally {
       setLoading(false);

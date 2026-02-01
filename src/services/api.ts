@@ -54,6 +54,33 @@ class ApiClient {
     );
   }
 
+  // Helper method to extract error message from API response
+  extractErrorMessage(error: AxiosError): string {
+    const responseData = error.response?.data as Record<string, unknown>;
+
+    // First priority: check for "message" field
+    if (responseData?.message && typeof responseData.message === "string") {
+      return responseData.message as string;
+    }
+
+    // Second priority: check for "errors" field
+    if (responseData?.errors) {
+      // If errors is an array, join them
+      if (Array.isArray(responseData.errors)) {
+        return responseData.errors.map(String).join(", ");
+      }
+      // If errors is a string, return it
+      if (typeof responseData.errors === "string") {
+        return responseData.errors;
+      }
+      // If errors is an object, stringify it
+      return JSON.stringify(responseData.errors);
+    }
+
+    // Fallback: use axios default error message
+    return error.message;
+  }
+
   // Auth endpoints
   async login(dto: LoginDto): Promise<LoginResponseDto> {
     const response = await this.client.post<LoginResponseDto>(

@@ -51,9 +51,7 @@ export const LoginPage: React.FC = () => {
     } catch (error) {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status || "Unknown";
-      const message =
-        (axiosError.response?.data as { message?: string })?.message ||
-        axiosError.message;
+      const message = apiClient.extractErrorMessage(axiosError);
       showError(status, message);
     } finally {
       setLoading(false);
