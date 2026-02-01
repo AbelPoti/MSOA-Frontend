@@ -324,286 +324,303 @@ export const CreateListingPage: React.FC = () => {
       <Box sx={{ py: 4 }}>
         <Card>
           <CardContent>
-            <Typography variant="h4" gutterBottom>
-              Create New Listing
-            </Typography>
-            <form onSubmit={handleSubmit}>
-              <TextField
-                fullWidth
-                label="Title"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                margin="normal"
-                required
-                inputProps={{ maxLength: 100 }}
-              />
-              <TextField
-                fullWidth
-                label="Description"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                margin="normal"
-                multiline
-                rows={4}
-                inputProps={{ maxLength: 1000 }}
-              />
-              <TextField
-                fullWidth
-                label="Price"
-                name="price"
-                type="number"
-                value={formData.price}
-                onChange={handleChange}
-                margin="normal"
-                required
-                inputProps={{ step: "0.01", min: "0" }}
-              />
-              <TextField
-                fullWidth
-                label="Location Details"
-                name="locationDetails"
-                value={formData.locationDetails}
-                onChange={handleChange}
-                margin="normal"
-                inputProps={{ maxLength: 100 }}
-              />
+            {!createdListingId ? (
+              <>
+                <Typography variant="h4" gutterBottom>
+                  Create New Listing
+                </Typography>
+                <form onSubmit={handleSubmit}>
+                  <TextField
+                    fullWidth
+                    label="Title"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleChange}
+                    margin="normal"
+                    required
+                    inputProps={{ maxLength: 100 }}
+                  />
+                  <TextField
+                    fullWidth
+                    label="Description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    margin="normal"
+                    multiline
+                    rows={4}
+                    inputProps={{ maxLength: 1000 }}
+                  />
+                  <TextField
+                    fullWidth
+                    label="Price"
+                    name="price"
+                    type="number"
+                    value={formData.price}
+                    onChange={handleChange}
+                    margin="normal"
+                    required
+                    inputProps={{ step: "0.01", min: "0" }}
+                  />
+                  <TextField
+                    fullWidth
+                    label="Location Details"
+                    name="locationDetails"
+                    value={formData.locationDetails}
+                    onChange={handleChange}
+                    margin="normal"
+                    inputProps={{ maxLength: 100 }}
+                  />
 
-              <FormControl fullWidth margin="normal" required>
-                <InputLabel>Category</InputLabel>
-                <Select
-                  value={formData.categoryId}
-                  onChange={(e) => {
-                    const categoryId = Number(e.target.value);
-                    const category = categories.find(
-                      (c) => c.id === categoryId,
-                    );
-                    if (category) {
-                      handleCategoryChange(category.name, category.id, 0);
-                    } else {
-                      handleCategoryChange("", 0, 0);
-                    }
-                  }}
-                  label="Category"
-                >
-                  <MenuItem value={0}>Select a category</MenuItem>
-                  {categories.map((cat) => (
-                    <MenuItem key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+                  <FormControl fullWidth margin="normal" required>
+                    <InputLabel>Category</InputLabel>
+                    <Select
+                      value={formData.categoryId}
+                      onChange={(e) => {
+                        const categoryId = Number(e.target.value);
+                        const category = categories.find(
+                          (c) => c.id === categoryId,
+                        );
+                        if (category) {
+                          handleCategoryChange(category.name, category.id, 0);
+                        } else {
+                          handleCategoryChange("", 0, 0);
+                        }
+                      }}
+                      label="Category"
+                    >
+                      <MenuItem value={0}>Select a category</MenuItem>
+                      {categories.map((cat) => (
+                        <MenuItem key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
 
-              {categoryLevels[0].length > 0 && (
-                <FormControl fullWidth margin="normal">
-                  <InputLabel>Subcategory 1</InputLabel>
-                  <Select
-                    value={selectedCategoryNames[1] || ""}
-                    onChange={(e) => {
-                      const categoryName = e.target.value as string;
-                      const category = categoryLevels[0].find(
-                        (c) => c.name === categoryName,
-                      );
-                      if (category) {
-                        handleCategoryChange(category.name, category.id, 1);
-                      } else {
-                        handleCategoryChange("", 0, 1);
+                  {categoryLevels[0].length > 0 && (
+                    <FormControl fullWidth margin="normal">
+                      <InputLabel>Subcategory 1</InputLabel>
+                      <Select
+                        value={selectedCategoryNames[1] || ""}
+                        onChange={(e) => {
+                          const categoryName = e.target.value as string;
+                          const category = categoryLevels[0].find(
+                            (c) => c.name === categoryName,
+                          );
+                          if (category) {
+                            handleCategoryChange(category.name, category.id, 1);
+                          } else {
+                            handleCategoryChange("", 0, 1);
+                          }
+                        }}
+                        label="Subcategory 1"
+                      >
+                        <MenuItem value="">Select subcategory</MenuItem>
+                        {categoryLevels[0].map((cat) => (
+                          <MenuItem key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+
+                  {categoryLevels[1].length > 0 && (
+                    <FormControl fullWidth margin="normal">
+                      <InputLabel>Subcategory 2</InputLabel>
+                      <Select
+                        value={selectedCategoryNames[2] || ""}
+                        onChange={(e) => {
+                          const categoryName = e.target.value as string;
+                          const category = categoryLevels[1].find(
+                            (c) => c.name === categoryName,
+                          );
+                          if (category) {
+                            handleCategoryChange(category.name, category.id, 2);
+                          } else {
+                            handleCategoryChange("", 0, 2);
+                          }
+                        }}
+                        label="Subcategory 2"
+                      >
+                        <MenuItem value="">Select subcategory</MenuItem>
+                        {categoryLevels[1].map((cat) => (
+                          <MenuItem key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+
+                  {categoryLevels[2].length > 0 && (
+                    <FormControl fullWidth margin="normal">
+                      <InputLabel>Subcategory 3</InputLabel>
+                      <Select
+                        value={selectedCategoryNames[3] || ""}
+                        onChange={(e) => {
+                          const categoryName = e.target.value as string;
+                          const category = categoryLevels[2].find(
+                            (c) => c.name === categoryName,
+                          );
+                          if (category) {
+                            handleCategoryChange(category.name, category.id, 3);
+                          } else {
+                            handleCategoryChange("", 0, 3);
+                          }
+                        }}
+                        label="Subcategory 3"
+                      >
+                        <MenuItem value="">Select subcategory</MenuItem>
+                        {categoryLevels[2].map((cat) => (
+                          <MenuItem key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+
+                  {categoryLevels[3].length > 0 && (
+                    <FormControl fullWidth margin="normal">
+                      <InputLabel>Subcategory 4</InputLabel>
+                      <Select
+                        value={selectedCategoryNames[4] || ""}
+                        onChange={(e) => {
+                          const categoryName = e.target.value as string;
+                          const category = categoryLevels[3].find(
+                            (c) => c.name === categoryName,
+                          );
+                          if (category) {
+                            handleCategoryChange(category.name, category.id, 4);
+                          } else {
+                            handleCategoryChange("", 0, 4);
+                          }
+                        }}
+                        label="Subcategory 4"
+                      >
+                        <MenuItem value="">Select subcategory</MenuItem>
+                        {categoryLevels[3].map((cat) => (
+                          <MenuItem key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+
+                  {categoryLevels[4].length > 0 && (
+                    <FormControl fullWidth margin="normal">
+                      <InputLabel>Subcategory 5</InputLabel>
+                      <Select
+                        value={selectedCategoryNames[5] || ""}
+                        onChange={(e) => {
+                          const categoryName = e.target.value as string;
+                          const category = categoryLevels[4].find(
+                            (c) => c.name === categoryName,
+                          );
+                          if (category) {
+                            handleCategoryChange(category.name, category.id, 5);
+                          } else {
+                            handleCategoryChange("", 0, 5);
+                          }
+                        }}
+                        label="Subcategory 5"
+                      >
+                        <MenuItem value="">Select subcategory</MenuItem>
+                        {categoryLevels[4].map((cat) => (
+                          <MenuItem key={cat.id} value={cat.name}>
+                            {cat.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+
+                  <FormControl fullWidth margin="normal" required>
+                    <InputLabel>Country</InputLabel>
+                    <Select
+                      value={selectedCountry}
+                      onChange={(e) =>
+                        handleCountryChange(Number(e.target.value))
                       }
-                    }}
-                    label="Subcategory 1"
-                  >
-                    <MenuItem value="">Select subcategory</MenuItem>
-                    {categoryLevels[0].map((cat) => (
-                      <MenuItem key={cat.id} value={cat.name}>
-                        {cat.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
+                      label="Country"
+                    >
+                      <MenuItem value={0}>Select a country</MenuItem>
+                      {countries.map((country) => (
+                        <MenuItem key={country.id} value={country.id}>
+                          {country.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
 
-              {categoryLevels[1].length > 0 && (
-                <FormControl fullWidth margin="normal">
-                  <InputLabel>Subcategory 2</InputLabel>
-                  <Select
-                    value={selectedCategoryNames[2] || ""}
-                    onChange={(e) => {
-                      const categoryName = e.target.value as string;
-                      const category = categoryLevels[1].find(
-                        (c) => c.name === categoryName,
-                      );
-                      if (category) {
-                        handleCategoryChange(category.name, category.id, 2);
-                      } else {
-                        handleCategoryChange("", 0, 2);
-                      }
-                    }}
-                    label="Subcategory 2"
-                  >
-                    <MenuItem value="">Select subcategory</MenuItem>
-                    {categoryLevels[1].map((cat) => (
-                      <MenuItem key={cat.id} value={cat.name}>
-                        {cat.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
+                  {selectedCountry > 0 && (
+                    <FormControl fullWidth margin="normal" required>
+                      <InputLabel>County</InputLabel>
+                      <Select
+                        value={selectedCounty}
+                        onChange={(e) =>
+                          handleCountyChange(Number(e.target.value))
+                        }
+                        label="County"
+                      >
+                        <MenuItem value={0}>Select a county</MenuItem>
+                        {counties.map((county) => (
+                          <MenuItem key={county.id} value={county.id}>
+                            {county.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
 
-              {categoryLevels[2].length > 0 && (
-                <FormControl fullWidth margin="normal">
-                  <InputLabel>Subcategory 3</InputLabel>
-                  <Select
-                    value={selectedCategoryNames[3] || ""}
-                    onChange={(e) => {
-                      const categoryName = e.target.value as string;
-                      const category = categoryLevels[2].find(
-                        (c) => c.name === categoryName,
-                      );
-                      if (category) {
-                        handleCategoryChange(category.name, category.id, 3);
-                      } else {
-                        handleCategoryChange("", 0, 3);
-                      }
-                    }}
-                    label="Subcategory 3"
-                  >
-                    <MenuItem value="">Select subcategory</MenuItem>
-                    {categoryLevels[2].map((cat) => (
-                      <MenuItem key={cat.id} value={cat.name}>
-                        {cat.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
+                  {selectedCounty > 0 && (
+                    <FormControl fullWidth margin="normal" required>
+                      <InputLabel>City</InputLabel>
+                      <Select
+                        value={formData.cityId}
+                        onChange={(e) =>
+                          handleSelectChange("cityId", Number(e.target.value))
+                        }
+                        label="City"
+                      >
+                        <MenuItem value={0}>Select a city</MenuItem>
+                        {cities.map((city) => (
+                          <MenuItem key={city.id} value={city.id}>
+                            {city.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
 
-              {categoryLevels[3].length > 0 && (
-                <FormControl fullWidth margin="normal">
-                  <InputLabel>Subcategory 4</InputLabel>
-                  <Select
-                    value={selectedCategoryNames[4] || ""}
-                    onChange={(e) => {
-                      const categoryName = e.target.value as string;
-                      const category = categoryLevels[3].find(
-                        (c) => c.name === categoryName,
-                      );
-                      if (category) {
-                        handleCategoryChange(category.name, category.id, 4);
-                      } else {
-                        handleCategoryChange("", 0, 4);
-                      }
-                    }}
-                    label="Subcategory 4"
-                  >
-                    <MenuItem value="">Select subcategory</MenuItem>
-                    {categoryLevels[3].map((cat) => (
-                      <MenuItem key={cat.id} value={cat.name}>
-                        {cat.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-
-              {categoryLevels[4].length > 0 && (
-                <FormControl fullWidth margin="normal">
-                  <InputLabel>Subcategory 5</InputLabel>
-                  <Select
-                    value={selectedCategoryNames[5] || ""}
-                    onChange={(e) => {
-                      const categoryName = e.target.value as string;
-                      const category = categoryLevels[4].find(
-                        (c) => c.name === categoryName,
-                      );
-                      if (category) {
-                        handleCategoryChange(category.name, category.id, 5);
-                      } else {
-                        handleCategoryChange("", 0, 5);
-                      }
-                    }}
-                    label="Subcategory 5"
-                  >
-                    <MenuItem value="">Select subcategory</MenuItem>
-                    {categoryLevels[4].map((cat) => (
-                      <MenuItem key={cat.id} value={cat.name}>
-                        {cat.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-
-              <FormControl fullWidth margin="normal" required>
-                <InputLabel>Country</InputLabel>
-                <Select
-                  value={selectedCountry}
-                  onChange={(e) => handleCountryChange(Number(e.target.value))}
-                  label="Country"
-                >
-                  <MenuItem value={0}>Select a country</MenuItem>
-                  {countries.map((country) => (
-                    <MenuItem key={country.id} value={country.id}>
-                      {country.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              {selectedCountry > 0 && (
-                <FormControl fullWidth margin="normal" required>
-                  <InputLabel>County</InputLabel>
-                  <Select
-                    value={selectedCounty}
-                    onChange={(e) => handleCountyChange(Number(e.target.value))}
-                    label="County"
-                  >
-                    <MenuItem value={0}>Select a county</MenuItem>
-                    {counties.map((county) => (
-                      <MenuItem key={county.id} value={county.id}>
-                        {county.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-
-              {selectedCounty > 0 && (
-                <FormControl fullWidth margin="normal" required>
-                  <InputLabel>City</InputLabel>
-                  <Select
-                    value={formData.cityId}
-                    onChange={(e) =>
-                      handleSelectChange("cityId", Number(e.target.value))
-                    }
-                    label="City"
-                  >
-                    <MenuItem value={0}>Select a city</MenuItem>
-                    {cities.map((city) => (
-                      <MenuItem key={city.id} value={city.id}>
-                        {city.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-
-              <Box sx={{ mt: 2, display: "flex", gap: 2 }}>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  type="submit"
-                  disabled={loading}
-                >
-                  {loading ? "Creating..." : "Create Listing"}
-                </Button>
-                <Button variant="outlined" onClick={() => navigate("/")}>
-                  Cancel
-                </Button>
-              </Box>
-            </form>
+                  <Box sx={{ mt: 2, display: "flex", gap: 2 }}>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      type="submit"
+                      disabled={loading}
+                    >
+                      {loading ? "Creating..." : "Create Listing"}
+                    </Button>
+                    <Button variant="outlined" onClick={() => navigate("/")}>
+                      Cancel
+                    </Button>
+                  </Box>
+                </form>
+              </>
+            ) : (
+              <>
+                <Typography variant="h4" gutterBottom>
+                  Create New Listing
+                </Typography>
+                <Typography variant="h6" color="success.main" gutterBottom>
+                  ✓ Listing Created Successfully!
+                </Typography>
+              </>
+            )}
 
             {createdListingId && (
               <Box sx={{ mt: 4 }}>
